@@ -42,9 +42,9 @@ use sha2::{
 };
 
 /// `web/discord.json` on main, where CI publishes the builds that passed, so a
-/// ready build needs no site release. A Cloudflare worker serves it, sparing
-/// phones raw.githubusercontent.com's rate limits.
-const BUILDS: &str = "https://update.sunbird.tools/discord.json";
+/// ready build needs no site release. The fork's GitHub Pages site serves it
+/// alongside the loaders, sparing phones raw.githubusercontent.com's rate limits.
+const BUILDS: &str = "https://smh033.github.io/firebird/discord.json";
 /// Under [`fetch::LIMIT`], which caps one response.
 const CHUNK: usize = 4 << 20;
 /// Mobile networks stall for longer than the read timeout mid-split, and a

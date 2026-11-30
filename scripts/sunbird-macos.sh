@@ -4,9 +4,9 @@
 # loader inserted. Discord's own app stays untouched, so its updates never undo
 # Sunbird, and the copy is rebuilt whenever Discord changes.
 #
-#   curl -fsSL https://assets.sunbird.tools/plugins/sunbird-macos.sh | sh
-#   curl -fsSL https://assets.sunbird.tools/plugins/sunbird-macos.sh | sh -s -- "/path/to/Discord Phoenix.app"
-#   curl -fsSL https://assets.sunbird.tools/plugins/sunbird-macos.sh | sh -s -- --uninstall
+#   curl -fsSL https://smh033.github.io/firebird/plugins/sunbird-macos.sh | sh
+#   curl -fsSL https://smh033.github.io/firebird/plugins/sunbird-macos.sh | sh -s -- "/path/to/Discord Phoenix.app"
+#   curl -fsSL https://smh033.github.io/firebird/plugins/sunbird-macos.sh | sh -s -- --uninstall
 #
 # The launcher runs a newer copy of this with --launcher-only, which rewrites
 # Sunbird.app where it is and keeps the loader it has.
@@ -19,7 +19,7 @@
 # groups) can't come along, so the copy may ask you to log in once.
 set -eu
 
-site=${SUNBIRD_SITE:-https://assets.sunbird.tools}
+site=${SUNBIRD_SITE:-https://smh033.github.io/firebird}
 home="$HOME/Library/Application Support/Sunbird"
 launcher_only=
 if [ "${1:-}" = --launcher-only ]; then

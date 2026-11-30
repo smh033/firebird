@@ -3,10 +3,10 @@
 # loader into Discord, and a desktop entry for it. Discord's own files stay
 # untouched, so its updates never undo Sunbird.
 #
-#   curl -fsSL https://assets.sunbird.tools/plugins/sunbird-linux.sh | sh
-#   curl -fsSL https://assets.sunbird.tools/plugins/sunbird-linux.sh | sh -s -- /path/to/Discord.AppImage
-#   curl -fsSL https://assets.sunbird.tools/plugins/sunbird-linux.sh | sh -s -- --no-runtime
-#   curl -fsSL https://assets.sunbird.tools/plugins/sunbird-linux.sh | sh -s -- --uninstall
+#   curl -fsSL https://smh033.github.io/firebird/plugins/sunbird-linux.sh | sh
+#   curl -fsSL https://smh033.github.io/firebird/plugins/sunbird-linux.sh | sh -s -- /path/to/Discord.AppImage
+#   curl -fsSL https://smh033.github.io/firebird/plugins/sunbird-linux.sh | sh -s -- --no-runtime
+#   curl -fsSL https://smh033.github.io/firebird/plugins/sunbird-linux.sh | sh -s -- --uninstall
 #
 # The launcher runs a newer copy of this with --launcher-only, which rewrites
 # the launcher and the desktop entries and keeps the loader it has.
@@ -14,7 +14,7 @@
 # SUNBIRD_SITE points it at a local server for testing.
 set -eu
 
-site=${SUNBIRD_SITE:-https://assets.sunbird.tools}
+site=${SUNBIRD_SITE:-https://smh033.github.io/firebird}
 data=${XDG_DATA_HOME:-$HOME/.local/share}
 home=$data/sunbird
 entry=$data/applications/sunbird.desktop

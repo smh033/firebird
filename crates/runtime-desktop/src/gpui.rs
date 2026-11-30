@@ -2380,7 +2380,7 @@ fn render_catalog_tab(
             box_div,
             b.text_block(
                "Fetching catalog...",
-               "Loading official plugins from assets.sunbird.tools.",
+               "Loading official plugins from smh033.github.io/firebird.",
             ),
          );
          return b.push_div(root, box_div);

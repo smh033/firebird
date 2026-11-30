@@ -35,8 +35,8 @@ use crate::{
 };
 /// This build's version, `<UTC commit date>-<short hash>` (`build.rs`).
 pub const VERSION: &str = env!("PHOENIX_VERSION");
-pub const SITE: &str = "https://sunbird.tools/";
-pub const ASSETS: &str = "https://assets.sunbird.tools/";
+pub const SITE: &str = "https://smh033.github.io/firebird/";
+pub const ASSETS: &str = "https://smh033.github.io/firebird/";
 
 /// Where `bundle-plugins.ts` reads the version from the loader the site ships.
 #[used]

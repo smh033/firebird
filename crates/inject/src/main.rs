@@ -141,7 +141,7 @@ mod windows {
    /// since what it serves is loaded into Discord.
    fn site() -> misstep::Result<String> {
       let site =
-         env::var("SUNBIRD_SITE").unwrap_or_else(|_| "https://assets.sunbird.tools".to_owned());
+         env::var("SUNBIRD_SITE").unwrap_or_else(|_| "https://smh033.github.io/firebird".to_owned());
       if !site_allowed(&site) {
          misstep::bail!("SUNBIRD_SITE must be https:// or a localhost server, not {site}");
       }
