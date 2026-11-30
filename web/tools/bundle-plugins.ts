@@ -61,8 +61,9 @@ writeFileSync(`${out}index.json`, JSON.stringify(index, null, 2) + '\n');
 // crates/runtime/src/update.rs marks the version as `phoenix-version:<version>;`. An older loader has none: `0`
 // is older than every build, so nobody is told to update to it.
 // Without the Android loader (a desktop-only build, `scripts/dev.ps1 -Desktop`) there is no version to ship.
-const so = `${out}libphoenix-arm64.so`;
-if (existsSync(so)) {
+// A Windows-only site build (Firebird's site.yml) has no Android loader, so the Windows one carries the version.
+const so = [`${out}libphoenix-arm64.so`, `${out}phoenix-windows-x86_64.dll`].find((path) => existsSync(path)) ?? '';
+if (so) {
   const loader = readFileSync(so, 'latin1').match(/phoenix-version:([\w.-]+);/)?.[1] ?? '0';
   const loader_crcs = Object.fromEntries(
     readdirSync(out)

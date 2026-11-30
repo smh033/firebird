@@ -88,27 +88,15 @@
     </div>
 
     <div class="card">
-      <h3>Linux (x86-64, arm64)</h3>
-      <p>Run this in a terminal. It installs the launcher and an app menu entry.</p>
-      <div class="cmd"><pre id="linux"></pre><button class="copy" data-for="linux">Copy</button></div>
-    </div>
-
-    <div class="card">
-      <h3>macOS (Apple silicon)</h3>
-      <p>Run this in Terminal. It installs a separate app that starts a re-signed copy of Discord Phoenix, leaving Discord's own app untouched.</p>
-      <div class="cmd"><pre id="macos"></pre><button class="copy" data-for="macos">Copy</button></div>
-    </div>
-
-    <div class="card">
-      <h3>Android and iOS</h3>
-      <p>Not offered here yet. The mobile builds need a browser-based patcher page that this site doesn't include.</p>
+      <h3>Other platforms</h3>
+      <p style="margin:0">Firebird is Windows only for now. Linux, macOS, Android and iOS builds aren't published here.</p>
     </div>
   </section>
 
   <section>
     <h2>Uninstall</h2>
     <div class="card">
-      <p style="margin:0">On Windows, run <code>%LOCALAPPDATA%\Sunbird\sunbird.exe --uninstall</code>. On Linux or macOS, run the install command above with <code>sh -s -- --uninstall</code> in place of <code>sh</code>.</p>
+      <p style="margin:0">Run <code>%LOCALAPPDATA%\Sunbird\sunbird.exe --uninstall</code>.</p>
     </div>
   </section>
 
@@ -131,22 +119,6 @@
   </footer>
 </main>
 <script>
-  const base = new URL('.', location.href).href.replace(/\/$/, '');
-  document.getElementById('linux').textContent = `curl -fsSL ${base}/plugins/sunbird-linux.sh | sh`;
-  document.getElementById('macos').textContent = `curl -fsSL ${base}/plugins/sunbird-macos.sh | sh`;
-
-  for (const button of document.querySelectorAll('.copy')) {
-    button.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(document.getElementById(button.dataset.for).textContent);
-        button.textContent = 'Copied';
-      } catch {
-        button.textContent = 'Select it';
-      }
-      setTimeout(() => (button.textContent = 'Copy'), 1500);
-    });
-  }
-
   fetch('version.json', { cache: 'no-cache' })
     .then((r) => (r.ok ? r.json() : Promise.reject()))
     .then((v) => { document.getElementById('version').textContent = `Version ${v.loader}`; })
