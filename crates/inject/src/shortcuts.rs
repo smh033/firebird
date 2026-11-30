@@ -43,11 +43,51 @@ const FOLDER_DESKTOP: Guid = Guid::new(0xB4BF_CC3A_DB2C_424C_B029_7FE9_9A87_C641
 const SHELL_LINK: Guid = Guid::new(0x0002_1401_0000_0000_C000_0000_0000_0046);
 const ISHELL_LINK_W: Guid = Guid::new(0x0002_14F9_0000_0000_C000_0000_0000_0046);
 const IPERSIST_FILE: Guid = Guid::new(0x0000_010B_0000_0000_C000_0000_0000_0046);
+const IPROPERTY_STORE: Guid = Guid::new(0x886D_8EEB_8CF2_4446_8D02_CDBA_1DBD_CF99);
+
+/// `PKEY_AppUserModel_ID`, the id the taskbar groups windows and pins by.
+const APP_USER_MODEL_ID: PropertyKey = PropertyKey {
+   fmtid: Guid::new(0x9F4C_2855_9F79_4B39_A8D0_E1D4_2DE1_D5F3),
+   pid:   5,
+};
+/// The id Phoenix's `Discord.exe` passes to
+/// `SetCurrentProcessExplicitAppUserModelID` (its Start Menu entry lists the
+/// same). Stamping it on our shortcuts makes a pinned Sunbird shortcut and the
+/// Discord window it starts share one taskbar button.
+const PHOENIX_APP_ID: &str = "com.discord.libdiscord";
+const VT_LPWSTR: u16 = 31;
 
 const APARTMENT_THREADED: u32 = 2;
 const INPROC_SERVER: u32 = 1;
 
 type SetText = unsafe extern "system" fn(*mut c_void, *const u16) -> i32;
+
+#[repr(C)]
+struct PropertyKey {
+   fmtid: Guid,
+   pid:   u32,
+}
+
+/// A `PROPVARIANT` holding a `VT_LPWSTR`: the tag, three reserved words, then
+/// the 16-byte value union (a string pointer and padding on 64-bit).
+#[repr(C)]
+struct PropVariant {
+   vt:        u16,
+   _reserved: [u16; 3],
+   text:      *const u16,
+   _rest:     usize,
+}
+
+/// `IPropertyStore`'s vtable up to `Commit`.
+#[repr(C)]
+struct PropertyStore {
+   _unknown:  [usize; 3],
+   _count_at: [usize; 2],
+   _get:      usize,
+   set_value:
+      unsafe extern "system" fn(*mut c_void, *const PropertyKey, *const PropVariant) -> i32,
+   commit:    unsafe extern "system" fn(*mut c_void) -> i32,
+}
 
 /// `IShellLinkW`'s vtable, with the slots it does not call left as padding.
 #[repr(C)]
@@ -186,6 +226,27 @@ fn create(
    let mut raw = ptr::null_mut();
    // SAFETY: a live `IShellLinkW`.
    check(
+      unsafe { (shell.query_interface)(link.0, &IPROPERTY_STORE, &raw mut raw) },
+      "QueryInterface(IPropertyStore)",
+   )?;
+   let store = Com(raw);
+   let app_id = wide(PHOENIX_APP_ID);
+   let value = PropVariant {
+      vt:        VT_LPWSTR,
+      _reserved: [0; 3],
+      text:      app_id.as_ptr(),
+      _rest:     0,
+   };
+   let props = store.vtable::<PropertyStore>();
+   // SAFETY: a live `IPropertyStore`; `SetValue` copies the string, and
+   // `app_id` outlives both calls anyway.
+   unsafe {
+      check((props.set_value)(store.0, &APP_USER_MODEL_ID, &value), "SetValue")?;
+      check((props.commit)(store.0), "Commit")?;
+   }
+   let mut raw = ptr::null_mut();
+   // SAFETY: a live `IShellLinkW`.
+   check(
       unsafe { (shell.query_interface)(link.0, &IPERSIST_FILE, &raw mut raw) },
       "QueryInterface",
    )?;
@@ -200,7 +261,8 @@ fn create(
 
 /// The Start Menu and Desktop shortcuts, and a Start Menu one for access gate
 /// only, for when the runtime crashes on a Discord build it doesn't know yet.
-/// Adds them when missing, or removes them.
+/// Writes them, replacing ones an older installer made so they pick up the
+/// taskbar app id, or removes them.
 pub fn sync(local: &Path, launcher: &Path, remove: bool) -> misstep::Result<()> {
    let programs = known_folder(&FOLDER_PROGRAMS)?;
    let desktop = known_folder(&FOLDER_DESKTOP)?;
@@ -227,9 +289,7 @@ pub fn sync(local: &Path, launcher: &Path, remove: bool) -> misstep::Result<()> 
    )?;
    let icon = local.join(r"DiscordPhoenix\app\Discord.exe");
    for (lnk, args, description) in &links {
-      if !lnk.exists() {
-         create(lnk, launcher, args, description, &icon)?;
-      }
+      create(lnk, launcher, args, description, &icon)?;
    }
    Ok(())
 }
